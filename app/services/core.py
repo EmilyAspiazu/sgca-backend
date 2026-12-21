@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from app.repositories.db import transaction, init_db
 
 D=Decimal
+CUENTAS_CONTROLADAS={'1.2.01','2.1.01','3.1.01'}
 
 def error(code,msg): raise HTTPException(code,msg)
 def uid(): return uuid.uuid4().hex
@@ -210,6 +211,9 @@ def caja(data,u):
     with transaction() as r:
         m=cents(data.monto); k=data.codigo_contraparte
         if k=='1.1.01': error(400,'Contrapartida no puede ser Caja')
+        # Las cuentas de cartera, ahorros y aportaciones solo se mueven desde sus módulos;
+        # usarlas aquí descuadraría la contabilidad con los saldos de socios y créditos.
+        if k in CUENTAS_CONTROLADAS: error(400,'Contrapartida reservada: use el módulo de ahorros, aportaciones o créditos')
         entries=[('1.1.01',m,0),(k,0,m)] if data.tipo=='INGRESO' else [('1.1.01',0,m),(k,m,0)]
         id=journal(r,u,data.tipo,data.concepto,m,data.respaldo,entries); return {'id':id,'monto':money(m)}
 def reversar(id,u):
