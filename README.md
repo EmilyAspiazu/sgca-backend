@@ -51,7 +51,7 @@ Ejemplo de datos sintéticos para crear socio y usuarios: ejecutar desde la raí
 ```powershell
 python -m unittest discover -s tests -v
 ```
-Las pruebas usan SQLite temporal y no tocan la BD del servidor. Resultados verificados en `docs/resultados-pruebas.txt`. Se comprobaron 5 pruebas automatizadas (1 integración de varios pasos + 4 reglas unitarias). Swagger generó 25 rutas y 31 operaciones incluyendo salud. No se validó carga, disponibilidad mensual, despliegue HTTPS ni ejecución PostgreSQL en el entorno actual.
+Las pruebas usan SQLite temporal y no tocan la BD del servidor. Resultados verificados en `docs/resultados-pruebas.txt`. Las pruebas cubren el flujo completo de integración, reglas unitarias, usuarios/socios/ahorros (`test_emily.py`), créditos (`test_creditos.py`), contabilidad y reportes (`test_contabilidad.py`) y documentación Swagger (`test_swagger.py`). Swagger publica 25 rutas y 31 operaciones, todas con resumen, descripción y respuestas de error. No se validó carga, disponibilidad mensual, despliegue HTTPS ni ejecución PostgreSQL en el entorno actual.
 
 ## 5. Arquitectura
 ```
