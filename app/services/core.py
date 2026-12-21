@@ -198,6 +198,9 @@ def pagar(id,data,u):
     with transaction() as r:
         c=must(r.locked('creditos',id)); q=must(r.locked('cuotas',data.cuota_id));
         if q['credito_id']!=id or c['estado']!='VIGENTE': error(409,'Cuota o crédito inválido')
+        # RF-22: las cuotas se pagan en orden; no se acepta pagar una cuota si hay anteriores pendientes.
+        anterior=r.one('SELECT numero FROM cuotas WHERE credito_id=? AND numero<? AND (capital>pagado_capital OR interes>pagado_interes) ORDER BY numero LIMIT 1',(id,q['numero']))
+        if anterior: error(409,f"Debe pagar primero la cuota {anterior['numero']}")
         m=cents(data.monto); pm=mora(q,params(r)); pi=q['interes']-q['pagado_interes']; pc=q['capital']-q['pagado_capital']
         if m>pm+pi+pc: error(400,'Monto excede valor pendiente de la cuota')
         a=min(m,pm); b=min(m-a,pi); d=m-a-b
