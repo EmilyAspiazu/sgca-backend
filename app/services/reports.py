@@ -1,4 +1,5 @@
 from io import BytesIO
+import re
 from datetime import date
 from app.repositories.db import transaction
 from app.services.core import money, must, mora, params, mov_view, error, today
@@ -36,6 +37,7 @@ def pdf_table(title,rows):
     vals.extend([[Paragraph(escape(str(row.get(k,''))),body) for k in cols] for row in rows] or [[Paragraph('Sin registros',body)]])
     tab=Table(vals,colWidths=[(landscape(A4)[0]-50)/len(cols)]*len(cols),repeatRows=1); tab.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#DCE9F3')),('GRID',(0,0),(-1,-1),.25,colors.grey),('VALIGN',(0,0),(-1,-1),'TOP')]))
     doc.build([Paragraph(escape(title),styles['Title']),Spacer(1,15),tab]); return b.getvalue()
+IMPORTE=re.compile(r'^-?\d+\.\d{2}$')
 def xlsx(rows):
     from openpyxl import Workbook
     w=Workbook(); s=w.active; s.title='SGCA'; cols=list(rows[0]) if rows else ['Resultado']; s.append(cols)
@@ -43,6 +45,9 @@ def xlsx(rows):
         vals=[row.get(k,'') for k in cols]; s.append(vals)
         for cell in s[s.max_row]:
             if cell.data_type=='f': cell.data_type='s'
+            elif isinstance(cell.value,str) and IMPORTE.match(cell.value):
+                # Importes como número para que Excel pueda sumarlos y ordenarlos.
+                cell.value=float(cell.value); cell.number_format='#,##0.00'
     from openpyxl.styles import Font
     for c in s[1]: c.font=Font(bold=True)
     s.freeze_panes='A2'; b=BytesIO(); w.save(b); return b.getvalue()
