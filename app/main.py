@@ -10,7 +10,7 @@ async def lifespan(app):
     bootstrap(); yield
 app=FastAPI(title='SGCA - Sistema de Gestión de Caja de Ahorros',version='1.0.0',description='Backend académico T02.03. API REST por capas. Montos en USD, fechas Ecuador. Datos de demostración.',lifespan=lifespan)
 app.include_router(router)
-@app.get('/health',tags=['Estado'])
+@app.get('/health',tags=['Estado'],summary='Estado del servicio',description='Comprueba que la API está en ejecución. No requiere autenticación.')
 def health(): return {'status':'ok'}
 @app.exception_handler(sqlite3.IntegrityError)
 async def integrity_error(request:Request,exc): return JSONResponse(status_code=409,content={'detail':'Restricción de integridad o registro duplicado'})
