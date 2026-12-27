@@ -113,6 +113,16 @@ class Creditos(unittest.TestCase):
             self.assertEqual(Decimal(pago['mora']), esperado)
             self.assertEqual(pago['capital'], cuotas[0]['capital'])
 
+    def test_cuota_que_vence_hoy_no_bloquea_nuevo_credito(self):
+        _, cuotas = self.credito_vigente()
+        nuevo = {'socio_id': self.socio_id, 'monto': '100.00', 'plazo': 2, 'destino': 'Otro destino',
+                 'garante': 'Garante ficticio'}
+        vence = date.fromisoformat(cuotas[0]['fecha'])
+        with patch('app.services.core.today', return_value=vence):
+            self.call('POST', '/creditos', nuevo, self.tokens['oficial'], 201)
+        with patch('app.services.core.today', return_value=vence + timedelta(days=1)):
+            self.call('POST', '/creditos', nuevo, self.tokens['oficial'], 409)
+
     def test_credito_se_cancela_al_pagar_todas_las_cuotas(self):
         credito, cuotas = self.credito_vigente('300.00', 3, 'ALEMAN')
         for q in cuotas:

@@ -10,3 +10,10 @@ Cada issue se registra en GitHub, asignado a su responsable, y se cierra mediant
 | #5 | Emily y Leonel | Configurar PostgreSQL, revisar juntos los PR, completar evidencia Swagger, matriz y declaración de IA | chore/verificacion | Ejecución real en Docker y contribuciones trazables | Swagger documentado en rama `chore/swagger-docs`; falta ejecución real en Docker y declaración de IA final |
 
 Repositorio: https://github.com/EmilyAspiazu/sgca-backend. Cada integrante hace commits con su propia cuenta.
+
+## T02.04: pruebas unitarias
+
+| Responsable | Aporte | Rama |
+|---|---|---|
+| Emily Aspiazu Potes | Asientos contables (`test_asientos_contables.py`), doctest de redondeo (`test_redondeo_doctest.py`), configuración de cobertura y dependencias | `emily/pruebas-unitarias` (PR #11) |
+| Leonel Paredes | `tests/unitarias`: créditos, contabilidad, reportes, usuarios, socios, ahorros y repositorio; `pytest.ini` y cobertura por método | `feature/pruebas-unitarias-creditos` |
