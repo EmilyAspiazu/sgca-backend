@@ -13,8 +13,22 @@ def error(code,msg): raise HTTPException(code,msg)
 def uid(): return uuid.uuid4().hex
 def now(): return datetime.now(ZoneInfo("America/Guayaquil")).isoformat()
 def today(): return datetime.now(ZoneInfo("America/Guayaquil")).date()
-def cents(x): return int((D(str(x))*100).quantize(D('1'),rounding=ROUND_HALF_UP))
-def money(n): return f'{D(n)/100:.2f}'
+def cents(x):
+    """Convierte un importe a centavos enteros con redondeo half-up.
+
+    >>> cents('10.50')
+    1050
+    >>> cents('1.005'), cents('1.004')
+    (101, 100)
+    """
+    return int((D(str(x))*100).quantize(D('1'),rounding=ROUND_HALF_UP))
+def money(n):
+    """Convierte centavos a texto con dos decimales.
+
+    >>> money(1050), money(5), money(-125)
+    ('10.50', '0.05', '-1.25')
+    """
+    return f'{D(n)/100:.2f}'
 def digest(t): return hashlib.sha256(t.encode()).hexdigest()
 def password_hash(p):
     salt=secrets.token_hex(16); return salt+':'+hashlib.pbkdf2_hmac('sha256',p.encode(),bytes.fromhex(salt),600000).hex()
@@ -157,6 +171,11 @@ def consulta(cedula,numero):
         return {'cedula':cedula,'nombreSocio':c['nombres']+' '+c['apellidos'],'numeroCuenta':numero,'saldoActual':money(c['saldo']),'movimientos':[mov_view(m) for m in ms]}
 
 def addmonths(dt,i):
+    """Suma meses y ajusta el día cuando el mes destino es más corto.
+
+    >>> addmonths(date(2026, 1, 31), 1)
+    datetime.date(2026, 2, 28)
+    """
     y=dt.year+(dt.month-1+i)//12; m=(dt.month-1+i)%12+1; return date(y,m,min(dt.day,calendar.monthrange(y,m)[1]))
 def amortizacion(m,plazo,tasa,metodo,inicio):
     tasa=D(tasa)/1200; balance=m; rows=[]; n=D(plazo)

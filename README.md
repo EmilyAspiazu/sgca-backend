@@ -53,6 +53,20 @@ python -m unittest discover -s tests -v
 ```
 Las pruebas usan SQLite temporal y no tocan la BD del servidor. Resultados verificados en `docs/resultados-pruebas.txt`. Las pruebas cubren el flujo completo de integración, reglas unitarias, usuarios/socios/ahorros (`test_emily.py`), créditos (`test_creditos.py`), contabilidad y reportes (`test_contabilidad.py`) y documentación Swagger (`test_swagger.py`). Swagger publica 25 rutas y 31 operaciones, todas con resumen, descripción y respuestas de error. No se validó carga, disponibilidad mensual, despliegue HTTPS ni ejecución PostgreSQL en el entorno actual.
 
+
+### Pruebas unitarias y cobertura (T02.04)
+```powershell
+python -m pip install -r requirements-dev.txt
+# Solo unitarias
+python -m pytest tests/unitarias tests/test_asientos_contables.py tests/test_redondeo_doctest.py app/services/core.py
+python -m coverage run -m pytest                    # toda la suite, incluidos doctest e integración
+python -m coverage report                           # falla si baja del 60 %
+python -m coverage html                             # abrir htmlcov/index.html
+python -m coverage json -q
+python scripts/cobertura_metodos.py                 # porcentaje de métodos cubiertos
+```
+`tests/test_asientos_contables.py` y `tests/unitarias` aíslan cada servicio con `unittest.mock`. En `tests/unitarias`, `conftest.py` reemplaza el repositorio y fija la fecha. El SQL no se comprueba ahí, sino en las pruebas de integración de `tests/`.
+
 ## 5. Arquitectura
 ```
 app/
