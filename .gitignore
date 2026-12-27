@@ -4,3 +4,10 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+
+# Archivos generados por las pruebas
+.coverage
+.coverage.*
+coverage.json
+htmlcov/
+.pytest_cache/
